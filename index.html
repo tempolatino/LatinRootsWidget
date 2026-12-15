@@ -41,7 +41,7 @@ const BASE=[
 [3,"Baile para Posadas",A,"Bere Sandoval"],[3,"Salsa/Bachata",A,"Jesús Ortiz"],
 [5,"Salsa/Bachata","12:00 a 2:00 pm","Jesús Ortiz"],[5,"Cumbia, Rancheras","2:00 a 4:00 pm","Bere Sandoval"],[5,"Heels/Bachata","2:00 a 4:00 pm","Morena Narciso"],[5,"Cumbia Moderna","4:00 a 6:00 pm","Ever Padilla"],
 [6,"Cumbia, Rancheras","11:00 am a 1:00 pm","Rodrigo García"],[6,"Rancheras, Pasito Satevo y cumbia","1:00 a 3:00 pm","Morena Narciso"]];
-const API="https://script.google.com/macros/s/AKfycbz6l2W7me4ObCqYpSK95oiOQ19vDBNh4I6_2CFMX3H5KeHaukPKGeHS4MVLOgwHoMUG/exec";
+const API="https://script.google.com/macros/s/AKfycbyL7OsgFzm6wOcbvnpbjHP6ePcnGGvMIWHLlpqoto-NQcDHxC8nMaTLvLH-BPN8MCtF/exec";
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=lee("lr3",{}),Q=lee("lr3q",[]),dia=0,nuevo=false,quitar="",aviso="",ocupado=false;
