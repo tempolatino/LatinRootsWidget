@@ -1,5 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2b3645">
 <title>Latin Roots: panel de cursos</title>
 <meta name="claude:search" content="Panel de cursos de una academia de baile: clases por día y avance de flyer, publicación y publicidad de cada curso. Diseño en azul grisáceo con parches de conga como indicadores.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
@@ -41,7 +44,7 @@ const BASE=[
 [3,"Baile para Posadas",A,"Bere Sandoval"],[3,"Salsa/Bachata",A,"Jesús Ortiz"],
 [5,"Salsa/Bachata","12:00 a 2:00 pm","Jesús Ortiz"],[5,"Cumbia, Rancheras","2:00 a 4:00 pm","Bere Sandoval"],[5,"Heels/Bachata","2:00 a 4:00 pm","Morena Narciso"],[5,"Cumbia Moderna","4:00 a 6:00 pm","Ever Padilla"],
 [6,"Cumbia, Rancheras","11:00 am a 1:00 pm","Rodrigo García"],[6,"Rancheras, Pasito Satevo y cumbia","1:00 a 3:00 pm","Morena Narciso"]];
-const API="https://script.google.com/macros/s/AKfycbyL7OsgFzm6wOcbvnpbjHP6ePcnGGvMIWHLlpqoto-NQcDHxC8nMaTLvLH-BPN8MCtF/exec";
+const API="https://script.google.com/macros/s/AKfycbz6l2W7me4ObCqYpSK95oiOQ19vDBNh4I6_2CFMX3H5KeHaukPKGeHS4MVLOgwHoMUG/exec";
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=lee("lr3",{}),Q=lee("lr3q",[]),dia=0,nuevo=false,quitar="",aviso="",ocupado=false;
@@ -93,4 +96,5 @@ else if(x.copiar){const t=lista(todos().filter(c=>c.d==dia));const falla=()=>{av
 try{navigator.clipboard.writeText(t).then(()=>{aviso="Copiado. Pégalo en el chat de alumnos.";draw()},falla)}catch(e){falla()}return}
 quitar="";draw()});
 draw();sync();setInterval(sync,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
