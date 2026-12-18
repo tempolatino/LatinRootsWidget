@@ -66,33 +66,38 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const todos=()=>BASE.map((c,i)=>({id:"b"+i,d:c[0],n:c[1],h:c[2],m:c[3],suc:c[4]})).concat(talleres());
 const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const corto=f=>f.getDate()+" "+M[f.getMonth()],ene=n=>new Date(2027,0,n),dic=n=>new Date(2026,11,n);
+const iso=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const cubre=(c,x)=>{const a=iso(c.f);if(!a)return false;const b=iso(c.g)||a;const y=new Date(x.getFullYear(),x.getMonth(),x.getDate());return y>=a&&y<=b};
+const rango=c=>{const a=iso(c.f);if(!a)return"";const b=iso(c.g)||a;if(a.getTime()==b.getTime())return corto(a);return a.getMonth()==b.getMonth()?a.getDate()+" al "+b.getDate()+" de "+M[a.getMonth()]:corto(a)+" al "+corto(b)};
+const delDia=i=>todos().filter(c=>c.f?cubre(c,ene(4+i)):c.d==i);
+const tarjetaF=c=>`<article><h2>${esc(c.n)}</h2><div class="meta">${esc(c.h)} con ${esc(c.m)}</div><b class="suc">${rango(c)}</b><button class="ancho" data-q="${c.id}">${quitar==c.id?"Toca otra vez para quitar":"Quitar taller"}</button></article>`;
 const P1=c=>[["Flyer",dic(21)],["Publicado",dic(22)],["Publicidad",dic(28)]];
 const P2=c=>[["Flyer",ene(5+c.d)],["Publicado",ene(6+c.d)],["Publicidad",ene(7+c.d)]];
 const vencido=f=>new Date()>new Date(f.getFullYear(),f.getMonth(),f.getDate(),23,59,59);
-const faltan=c=>[[c.id,P1(c)],[c.id+"v",P2(c)]].flatMap(([k,P])=>P.filter((p,j)=>!S[k+"-"+j]&&vencido(p[1])));
+const faltan=c=>c.f?[]:[[c.id,P1(c)],[c.id+"v",P2(c)]].flatMap(([k,P])=>P.filter((p,j)=>!S[k+"-"+j]&&vencido(p[1])));
 const parches=(k,P)=>`<div class="parches">${P.map((p,j)=>{const on=!!S[k+"-"+j];return`<button aria-pressed="${on}" data-k="${k}-${j}"><i>${on?"✓":""}</i>${p[0]}<small>${on?"Listo":"para el "+corto(p[1])}</small></button>`}).join("")}</div>`;
 const vuelta=c=>`2da vuelta inicia el ${L[c.d].toLowerCase()} ${11+c.d} de enero<br>Publicidad 5 días: del ${7+c.d} al ${11+c.d}`;
 const lista=cs=>`💃 Clases ${L[dia]} ${4+dia} de enero\n\n`+cs.map(c=>`• ${c.n}${c.suc?" ("+c.suc+")":""}\n  ${c.h} con ${c.m}`).join("\n")+"\n\n💧 Lleven agua\n👟 Calzado cómodo\n👕 Ropa cómoda\n\nLatin Roots Dance Academy";
 function draw(){
-const T=todos(),cs=T.filter(c=>c.d==dia);
+const T=todos(),esT=dia==7,cs=esT?T.filter(c=>c.f).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0):delDia(dia);
 const al=T.map(c=>faltan(c).map(p=>`<div class="aviso tarde"><b>⚠️ ${esc(c.n)}, ${L[c.d].toLowerCase()} ${4+c.d} de enero</b><br>Falta: ${p[0].toLowerCase()} (era el ${corto(p[1])})</div>`).join("")).join("");
 w.innerHTML=al?"<b>⚠️ Pendiente atrasado</b>":"";
 g.innerHTML=al+(new Date()>=ene(18)?'<div class="aviso">Ya vienen los flyers del siguiente curso (semana del 1 de febrero)</div>':"");
-f.textContent=L[dia]+" "+(4+dia)+" de enero";
-r.textContent=cs.length?`Este ${L[dia].toLowerCase()} ${4+dia} de enero INICIAN ${cs.length} cursos`:"Este día no inicia ningún curso";
-d.innerHTML=N.map((n,i)=>`<button aria-pressed="${i==dia}" data-d="${i}">${n}<br>${4+i}</button>`).join("");
-l.innerHTML=(cs.length?`<button class="ancho" data-copiar="1">Copiar clases del día</button>`:"")+(aviso?`<p class="aviso">${aviso}</p>`:"")+
-cs.map(c=>`<article class="${faltan(c).length?"tarde":""}"><h2>${esc(c.n)}</h2><div class="meta">${esc(c.h)} con ${esc(c.m)}</div>${c.suc?`<b class="suc">${c.suc}</b>`:""}${parches(c.id,P1(c))}<div class="meta" style="margin-top:14px">2da vuelta, con dinero en publicidad</div><div class="aviso">${vuelta(c)}</div>${parches(c.id+"v",P2(c))}${c.id[0]=="t"?`<button class="ancho" data-q="${c.id}">${quitar==c.id?"Toca otra vez para quitar":"Quitar taller"}</button>`:""}</article>`).join("")+
-(nuevo?`<article><h2>Nuevo taller, ${L[dia].toLowerCase()}</h2><input id="tn" placeholder="Nombre del taller"><input id="th" placeholder="Horario, ej. 8:00 a 10:00 pm"><input id="tm" placeholder="Maestro"><button class="ancho" data-guardar="1">Guardar taller</button></article>`:`<button class="ancho" data-mas="1">+ Agregar taller</button>`);
+f.textContent=esT?"Talleres":L[dia]+" "+(4+dia)+" de enero";
+r.textContent=esT?(cs.length?`${cs.length} talleres con fecha`:"Aún no hay talleres con fecha"):cs.length?`Este ${L[dia].toLowerCase()} ${4+dia} de enero INICIAN ${cs.length} cursos`:"Este día no inicia ningún curso";
+d.innerHTML=N.concat(["Tall."]).map((n,i)=>`<button aria-pressed="${i==dia}" data-d="${i}">${n}<br>${i<7?4+i:"★"}</button>`).join("");
+l.innerHTML=(cs.length&&!esT?`<button class="ancho" data-copiar="1">Copiar clases del día</button>`:"")+(aviso?`<p class="aviso">${aviso}</p>`:"")+
+cs.map(c=>c.f?tarjetaF(c):`<article class="${faltan(c).length?"tarde":""}"><h2>${esc(c.n)}</h2><div class="meta">${esc(c.h)} con ${esc(c.m)}</div>${c.suc?`<b class="suc">${c.suc}</b>`:""}${parches(c.id,P1(c))}<div class="meta" style="margin-top:14px">2da vuelta, con dinero en publicidad</div><div class="aviso">${vuelta(c)}</div>${parches(c.id+"v",P2(c))}${c.id[0]=="t"?`<button class="ancho" data-q="${c.id}">${quitar==c.id?"Toca otra vez para quitar":"Quitar taller"}</button>`:""}</article>`).join("")+
+(nuevo?`<article><h2>Nuevo taller</h2><input id="tn" placeholder="Nombre del taller"><input id="th" placeholder="Horario, ej. 7:30 a 9:30 pm"><input id="tm" placeholder="Maestro"><div class="meta" style="margin-top:10px">Desde (fecha)</div><input id="tdesde" type="date" value="${dia<7?"2027-01-"+String(4+dia).padStart(2,"0"):""}"><div class="meta" style="margin-top:10px">Hasta (si dura varios días)</div><input id="thasta" type="date"><button class="ancho" data-guardar="1">Guardar taller</button></article>`:`<button class="ancho" data-mas="1">+ Agregar taller</button>`);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset;aviso="";
 if(x.d){dia=+x.d;nuevo=false}
 else if(x.v){poner("v"+x.v,x.x)}
 else if(x.k){poner(x.k,!S[x.k])}
 else if(x.mas)nuevo=true;
-else if(x.guardar){if(!tn.value.trim())return tn.focus();const id="t"+Date.now();poner("T:"+id,{id,d:dia,n:tn.value.trim(),h:th.value.trim()||"Horario por definir",m:tm.value.trim()||"maestro por definir"});nuevo=false}
+else if(x.guardar){if(!tn.value.trim())return tn.focus();const a=iso(tdesde.value);if(!a)return tdesde.focus();const z=iso(thasta.value);if(z&&z<a)return thasta.focus();const id="t"+Date.now();poner("T:"+id,{id,d:(a.getDay()+6)%7,n:tn.value.trim(),h:th.value.trim()||"Horario por definir",m:tm.value.trim()||"maestro por definir",f:tdesde.value,g:thasta.value||tdesde.value});nuevo=false}
 else if(x.q){if(quitar==x.q)poner("T:"+x.q,null);else{quitar=x.q;return draw()}}
-else if(x.copiar){const t=lista(todos().filter(c=>c.d==dia));const falla=()=>{aviso="Mantén presionado para copiar:<br>"+esc(t).replace(/\n/g,"<br>");draw()};
+else if(x.copiar){const t=lista(delDia(dia));const falla=()=>{aviso="Mantén presionado para copiar:<br>"+esc(t).replace(/\n/g,"<br>");draw()};
 try{navigator.clipboard.writeText(t).then(()=>{aviso="Copiado. Pégalo en el chat de alumnos.";draw()},falla)}catch(e){falla()}return}
 quitar="";draw()});
 draw();sync();setInterval(sync,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
